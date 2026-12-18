@@ -1,4 +1,26 @@
-# Site Security Agent
+<!-- header:start -->
+<div align="center">
+
+<img src=".github/assets/banner.png" alt="Hand-written rules beat the fine-tuned model A local web security scanner, plus seven ways to triage its findings, tested on 6 unseen lab apps." width="100%">
+
+<br>
+
+[![CI](https://github.com/ChetanYarlagadda/site-security-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/ChetanYarlagadda/site-security-agent/actions/workflows/ci.yml)
+![model: Qwen2.5 + LoRA](https://img.shields.io/badge/model-Qwen2.5_%2B_LoRA-1b1b1f?style=flat-square)
+![scanners: OWASP ZAP + Nuclei](https://img.shields.io/badge/scanners-OWASP_ZAP_%2B_Nuclei-1b1b1f?style=flat-square)
+![UI: local web app](https://img.shields.io/badge/UI-local_web_app-1b1b1f?style=flat-square)
+![data: 16 lab apps](https://img.shields.io/badge/data-16_lab_apps-1b1b1f?style=flat-square)
+
+**[Results](#results)** · **[Limits](#limits-of-this-evaluation)** · **[The web UI](#the-web-ui)** · **[Run it](#run-it)**
+
+</div>
+<!-- header:end -->
+
+## What this is
+
+Security scanners report long lists of findings, and most are harmless noise. This project builds a scanner that runs on your own computer, with a web page for the results, and tests seven ways to sort real problems from noise.
+
+On 176 findings from apps none of the systems had seen, **fine-tuning a small language model beat prompting a larger one**, but **hand-written rules still scored highest** (0.90 against 0.84). The tool therefore uses the rules by default.
 
 **Can a fine-tuned small model triage web scanner findings better than
 hand-written rules or a prompted local LLM?** This project builds a local
@@ -122,3 +144,9 @@ targets.yaml -> scope guard -> checks + scanners -> one Finding format -> merge
 - No triage system can dismiss a high-severity finding, and dismissed findings
   stay visible.
 - `data/`, `reports/` and `models/` are excluded from git.
+
+---
+
+<div align="center">
+<sub>Built by <a href="https://chetansaiyarlagadda.com">Chetan Sai Yarlagadda</a> · <a href="https://github.com/ChetanYarlagadda">more projects</a></sub>
+</div>
