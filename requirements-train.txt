@@ -1,0 +1,9 @@
+# Only needed for phase 4 (training and evaluation). The scanner and UI do not need these.
+# Install the GPU build of PyTorch first:
+#   uv pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch>=2.11
+transformers>=5.0
+peft>=0.21
+accelerate>=1.15
+scikit-learn>=1.7
+matplotlib>=3.10

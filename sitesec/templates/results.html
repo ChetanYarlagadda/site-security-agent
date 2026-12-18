@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block body %}
+<h1>Which triage system is best?</h1>
+{% if not data %}
+<p class="dim">No results yet. Run <code>python scripts/run_experiments.py</code>.</p>
+{% else %}
+<p class="dim">{{ data.test_rows }} findings from {{ data.test_apps|length }} apps that no system saw in training
+  ({{ data.test_apps|join(', ') }}). {{ data.gold.real }} are real problems and {{ data.gold.false_positive }} are harmless.</p>
+
+<div class="scroll">
+<table>
+  <tr><th>System</th><th class="num">Real kept</th><th class="num">Noise removed</th><th>Balanced score</th><th class="num">Severity F1</th><th class="num">Real missed</th><th class="num">Seconds each</th></tr>
+  {% for key, s in data.systems.items() %}
+  <tr {% if key == best %}class="best"{% endif %}>
+    <td>{{ s.label }}</td>
+    <td class="num">{{ '%.0f%%' % (s.recall_real.value * 100) }}</td>
+    <td class="num">{{ '%.0f%%' % (s.noise_removed.value * 100) }}</td>
+    <td><meter min="0" max="1" value="{{ s.balanced.value }}"></meter>
+      <span class="dim">{{ '%.2f' % s.balanced.value }} ({{ '%.2f' % s.balanced.low }} to {{ '%.2f' % s.balanced.high }})</span></td>
+    <td class="num">{{ '%.2f' % s.severity_f1.value }}</td>
+    <td class="num">{{ s.missed_real }}</td>
+    <td class="num">{{ '%.2f' % s.seconds_per_finding if s.seconds_per_finding >= 0.01 else '<0.01' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>How to read this</h2>
+<ul>
+  <li><b>Real kept</b>: of the real problems, how many the system did not dismiss. Missing one is the worst error.</li>
+  <li><b>Noise removed</b>: of the harmless findings, how many it dismissed. This is the time it saves you.</li>
+  <li><b>Balanced score</b>: the average of the two. Always answering "real" scores 0.50. The range is a 95% interval.</li>
+  <li><b>Severity F1</b>: how well its severity matches ours on the real problems.</li>
+</ul>
+
+{% if data.comparisons %}
+<h2>Are the differences real?</h2>
+<p class="dim">Each line re-scores two systems on the same findings many times. If the range includes 0, the test set is too small to call a winner.</p>
+<div class="scroll">
+<table>
+  <tr><th>Comparison</th><th>Measure</th><th class="num">Difference</th><th>95% range</th><th>Verdict</th></tr>
+  {% for c in data.comparisons if c.metric == 'balanced' %}
+  <tr><td>{{ data.systems[c.a].label }} vs {{ data.systems[c.b].label }}</td><td class="dim">balanced</td>
+    <td class="num">{{ '%+.2f' % c.difference }}</td><td class="dim">{{ '%+.2f' % c.low }} to {{ '%+.2f' % c.high }}</td>
+    <td>{{ 'first is better' if c.low > 0 else ('second is better' if c.high < 0 else 'no clear difference') }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endif %}
+
+<h2>By app</h2>
+<div class="scroll">
+<table>
+  <tr><th>System</th>{% for a in data.test_apps %}<th class="num">{{ a }}</th>{% endfor %}</tr>
+  {% for key, s in data.systems.items() %}
+  <tr><td>{{ s.label }}</td>{% for a in data.test_apps %}{% set b = s.by_app[a] %}
+    <td class="num dim">{{ '%.0f' % (b.recall_real * 100) if b.recall_real == b.recall_real else '–' }} / {{ '%.0f' % (b.noise_removed * 100) if b.noise_removed == b.noise_removed else '–' }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+</div>
+<p class="dim">Each cell is real kept / noise removed, in percent.</p>
+{% endif %}
+{% endblock %}

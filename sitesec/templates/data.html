@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Data{% endblock %}
+{% block body %}
+<h1>Training data</h1>
+{% if not apps %}
+<p class="dim">No dataset yet. Build one with <code>python scripts/build_dataset.py</code>, then <code>python scripts/prepare_dataset.py</code>.</p>
+{% else %}
+<p class="dim">Each row is one issue on one page of a lab app. Whole apps are either for training or for testing, never both.</p>
+<div class="counts">
+  <div><b>{{ totals.train }}</b><span class="dim">training rows</span></div>
+  <div><b>{{ totals.test }}</b><span class="dim">test rows</span></div>
+  <div><b>{{ disagree }}</b><span class="dim">test rows where review overruled the rules</span></div>
+</div>
+<p><a href="/data?show=disagree">Show the rows where review overruled the rules</a></p>
+
+<div class="scroll">
+<table>
+  <tr><th>App</th><th>Used for</th><th>Kind</th><th class="num">Rows</th><th class="num">Real</th><th class="num">Harmless</th></tr>
+  {% for name, a in apps.items() %}
+  <tr><td><a href="/data?app_name={{ name }}">{{ name }}</a></td><td>{{ a.split }}</td><td class="dim">{{ a.kind }}</td>
+    <td class="num">{{ a.n }}</td><td class="num">{{ a.real }}</td><td class="num">{{ a.n - a.real }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+{% if rows %}
+<h2>{{ 'Review overruled the rules' if show == 'disagree' else app_name }} <span class="dim">{{ rows|length }}</span></h2>
+<p class="dim">Disagree with a label? Save your own. Your labels are kept in <code>dataset/user_labels.json</code> and replace ours the next time the dataset is prepared.</p>
+{% for r in rows %}
+{% set me = mine.get(r.id) %}
+<details id="{{ r.id }}">
+  <summary>
+    <span class="sev">{{ 'real' if r.verdict == 'real' else 'harmless' }}</span>
+    <span class="name">{{ r.title }}{% if r.param %} ({{ r.param }}){% endif %} <span class="dim">{{ r.path }}</span></span>
+    {% if me %}<span class="dim">your label</span>{% endif %}
+    <span class="dim tools">{{ r.severity }}</span>
+  </summary>
+  <div class="body">
+    <h3>Label</h3>
+    <p>{{ r.verdict.replace('_', ' ') }}, {{ r.severity }}. {{ r.reason }}</p>
+    {% if r.rule_verdict and r.rule_verdict != r.verdict %}<p class="note">The rules said {{ r.rule_verdict.replace('_', ' ') }}. Review changed it: {{ r.review_note }}</p>{% endif %}
+    <h3>What the model sees</h3>
+    <pre><code>{{ r.text }}</code></pre>
+    <form method="post" action="/data/label" class="scan-form">
+      <input type="hidden" name="row_id" value="{{ r.id }}"><input type="hidden" name="back" value="{{ r.app }}">
+      <label><input type="radio" name="verdict" value="real" {{ 'checked' if (me.verdict if me else r.verdict) == 'real' }}> Real</label>
+      <label><input type="radio" name="verdict" value="false_positive" {{ 'checked' if (me.verdict if me else r.verdict) != 'real' }}> Harmless</label>
+      <label>Severity
+        <select name="severity">{% for s in ['high', 'medium', 'low', 'info'] %}<option {{ 'selected' if (me.severity if me else r.severity) == s }}>{{ s }}</option>{% endfor %}</select>
+      </label>
+      <button type="submit" class="quiet">Save my label</button>
+    </form>
+  </div>
+</details>
+{% endfor %}
+{% endif %}
+{% endif %}
+{% endblock %}

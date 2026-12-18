@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Site Security Agent{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Site Security Agent</a>
+  <nav>
+    <a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Targets</a>
+    <a href="/data" {% if request.url.path == '/data' %}aria-current="page"{% endif %}>Data</a>
+    <a href="/results" {% if request.url.path == '/results' %}aria-current="page"{% endif %}>Results</a>
+    <a href="/learn" {% if request.url.path == '/learn' %}aria-current="page"{% endif %}>Learn</a>
+  </nav>
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

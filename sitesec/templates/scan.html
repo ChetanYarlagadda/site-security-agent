@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ target.name }} scan {{ scan.id }}{% endblock %}
+{% block body %}
+<h1>{{ target.host }}</h1>
+<p class="dim">Scan {{ scan.id }} · {{ scan.started[:16].replace('T', ' ') }} UTC · {{ target.mode }} checks</p>
+
+<div class="counts">
+  {% for name, n in summary %}<div><b>{{ n }}</b><span class="dim">{{ name }}</span></div>{% endfor %}
+</div>
+{% if not scan.verdicts and scan.findings %}
+<p class="dim">These findings were not triaged by a model, so they are sorted by the scanners' own severity.</p>
+{% endif %}
+
+<h2>Since the last scan</h2>
+{% if diff is none %}<p class="dim">This is the first scan of this target.</p>
+{% else %}
+<p>{{ diff.new|length }} new, {{ diff.still|length }} still open, {{ diff.fixed|length }} fixed, {{ diff.unknown|length }} not rechecked</p>
+{% for label, items in [('Fixed', diff.fixed), ('Not rechecked, because a tool that reported it did not finish', diff.unknown)] if items %}
+<p class="dim">{{ label }}</p>
+<ul>{% for f in items %}<li>{{ f.title }}{% if f.param %} ({{ f.param }}){% endif %}</li>{% endfor %}</ul>
+{% endfor %}
+{% endif %}
+
+{% for key, label, items in groups %}
+<h2>{{ label }} <span class="dim">{{ items|length }}</span></h2>
+{% if key == 'false_positive' and items %}
+<p class="dim">These were judged harmless here. They stay visible because that judgement can be wrong.</p>
+{% endif %}
+{% for f in items %}
+{% set v = scan.verdicts.get(f.id) %}
+<details>
+  <summary>
+    <span class="sev sev-{{ v.severity if v else f.severity }}">{{ v.severity if v else f.severity }}</span>
+    <span class="name">{{ f.title }}{% if f.param %} ({{ f.param }}){% endif %}</span>
+    {% if f.id in new_ids %}<span class="dim">new</span>{% endif %}
+    <span class="dim tools">{{ f.tools|join(', ') }}</span>
+  </summary>
+  <div class="body">
+    {% if v %}
+    <h3>Reason</h3>
+    <p>{{ v.reason }}</p>
+    <p class="dim">Scanner said {{ f.severity }}; {{ v.system }} said {{ v.severity }}.
+      {% if v.checks_used %}Extra checks: {{ v.checks_used|join(', ') }}.{% endif %}</p>
+    {% if v.note %}<p class="note">{{ v.note }}</p>{% endif %}
+    {% endif %}
+    <h3>Why it can matter</h3><p>{{ f.why }}</p>
+    <h3>How to fix it</h3><p>{{ f.fix }}</p>
+    <h3>Evidence</h3>
+    <ul class="evidence">
+      {% for e in f.evidence[:6] %}
+      <li><code>{% if v and ('e%d' % loop.index) in v.evidence_ids %}cited · {% endif %}{{ e.tool }} {{ e.rule }}</code><br>
+        <code class="dim">{{ e.url }}</code><br><code class="dim">{{ e.detail }}</code></li>
+      {% endfor %}
+    </ul>
+    {% if f.evidence|length > 6 %}<p class="dim">and {{ f.evidence|length - 6 }} more</p>{% endif %}
+  </div>
+</details>
+{% else %}
+<p class="dim">None.</p>
+{% endfor %}
+{% endfor %}
+
+<h2>What ran</h2>
+<table>
+  {% for r in scan.runs %}<tr><td>{{ r.tool }}</td><td>{{ r.status }}</td><td class="dim">{{ r.detail or '%.1f s' % r.seconds }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

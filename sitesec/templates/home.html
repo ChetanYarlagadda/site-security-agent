@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Targets</h1>
+<p class="dim">Only sites listed in <code>targets.yaml</code> can be scanned. Add a site there, not here.</p>
+
+<p id="job" class="status" role="status" {% if not job or job.status != 'running' %}hidden{% endif %}
+   data-running="{{ 'yes' if job and job.status == 'running' else 'no' }}">
+  {% if job and job.status == 'running' %}Scanning {{ job.target }}: {{ job.log[-1].strip() if job.log else 'starting' }}{% endif %}
+</p>
+{% if job and job.status == 'failed' %}
+<p class="status">The last scan of {{ job.target }} stopped. {{ job.log[-1].strip() }}</p>
+{% endif %}
+
+{% for row in rows %}
+<section class="target">
+  <div class="target-head">
+    <div>
+      <h2>{{ row.target.name }}</h2>
+      <p class="dim"><code>{{ row.target.url }}</code> · {{ row.target.mode }} · up to {{ '%g' % row.target.max_rps }} requests a second</p>
+    </div>
+    <form method="post" action="/scan" class="scan-form">
+      <input type="hidden" name="target" value="{{ row.target.name }}">
+      <label>Triage with
+        <select name="system">{% for key, label in systems.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}<option value="none">Nothing</option></select>
+      </label>
+      <label><input type="checkbox" name="depth" value="quick"> Quick (no Docker)</label>
+      <button type="submit" {% if job and job.status == 'running' %}disabled{% endif %}>Scan</button>
+    </form>
+  </div>
+
+  {% if row.last %}
+  <div class="counts">
+    {% for name, n in row.summary %}<div><b>{{ n }}</b><span class="dim">{{ name }}</span></div>{% endfor %}
+  </div>
+  <table>
+    {% for s in row.scans %}
+    <tr>
+      <td><a href="/scans/{{ s.id }}">Scan {{ s.id }}</a></td>
+      <td class="dim">{{ s.started[:16].replace('T', ' ') }} UTC</td>
+      <td class="dim">{% for name, n in summary(s) %}{{ n }} {{ name }}{{ ', ' if not loop.last }}{% endfor %}</td>
+      <td class="dim">{{ s.ok_tools|sort|join(', ') }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="dim">Not scanned yet.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

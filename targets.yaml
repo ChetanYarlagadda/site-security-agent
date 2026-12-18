@@ -1,0 +1,15 @@
+# The allowlist. The tool refuses to contact any host that is not here.
+# Only add sites you own or have written permission to test.
+targets:
+  lab:
+    url: http://127.0.0.1:8471/
+    mode: passive
+    max_rps: 20
+
+  portfolio:
+    url: https://chetansaiyarlagadda.com/
+    also_allow: [www.chetansaiyarlagadda.com]
+    mode: passive
+    max_rps: 2
+    # Cloudflare's scan policy recommends leaving its own endpoints out.
+    exclude_paths: [/cdn-cgi/]
