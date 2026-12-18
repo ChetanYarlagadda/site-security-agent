@@ -28,7 +28,7 @@
 {% endif %}
 {% for f in items %}
 {% set v = scan.verdicts.get(f.id) %}
-<details>
+<details id="f-{{ f.id }}">
   <summary>
     <span class="sev sev-{{ v.severity if v else f.severity }}">{{ v.severity if v else f.severity }}</span>
     <span class="name">{{ f.title }}{% if f.param %} ({{ f.param }}){% endif %}</span>

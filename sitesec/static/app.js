@@ -20,3 +20,8 @@ async function poll() {
 }
 
 if (box && box.dataset.running === "yes") poll();
+
+// A link ending in #some-id (or ?open=some-id, which doesn't scroll) opens that finding or row.
+const wanted = new URLSearchParams(location.search).get("open") || location.hash.slice(1);
+const linked = wanted && document.getElementById(wanted);
+if (linked && linked.tagName === "DETAILS") linked.open = true;

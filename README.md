@@ -11,6 +11,8 @@ uses the rules by default.
 
 **Only scan sites you own or have written permission to test.**
 
+![Comparison of seven triage systems in the web UI](docs/results.png)
+
 ## Results
 
 176 findings from 6 held-out apps (75 real, 101 harmless). Everything runs on
@@ -54,6 +56,17 @@ dismissed. *Balanced*: their average; dismissing nothing scores 0.50.
 - **Unauthenticated scans.** Apps behind a login show only their login pages.
 - **Two labels were not verified** (Gitea's CSRF findings) and keep the rule label.
 - **Lab apps are not real sites.** Results per app vary a lot; see the Results page.
+
+## The web UI
+
+A scan of the practice site, triaged by the rules. Each finding shows the
+reason, the measured facts it relied on, and the evidence from each tool.
+
+![A scan result with one finding expanded](docs/scan.png)
+
+The dataset page lists every lab app and lets you review and override labels.
+
+![The dataset page](docs/data.png)
 
 ## Run it
 

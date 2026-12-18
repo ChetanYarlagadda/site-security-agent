@@ -36,13 +36,12 @@
 
 {% if data.comparisons %}
 <h2>Are the differences real?</h2>
-<p class="dim">Each line re-scores two systems on the same findings many times. If the range includes 0, the test set is too small to call a winner.</p>
+<p class="dim">Each line compares balanced scores by re-scoring two systems on the same findings many times. If the range includes 0, the test set is too small to call a winner.</p>
 <div class="scroll">
 <table>
-  <tr><th>Comparison</th><th>Measure</th><th class="num">Difference</th><th>95% range</th><th>Verdict</th></tr>
+  <tr><th>Comparison</th><th class="num">Difference</th><th>95% range</th><th>Verdict</th></tr>
   {% for c in data.comparisons if c.metric == 'balanced' %}
-  <tr><td>{{ data.systems[c.a].label }} vs {{ data.systems[c.b].label }}</td><td class="dim">balanced</td>
-    <td class="num">{{ '%+.2f' % c.difference }}</td><td class="dim">{{ '%+.2f' % c.low }} to {{ '%+.2f' % c.high }}</td>
+  <tr><td>{{ data.systems[c.a].label }} vs {{ data.systems[c.b].label }}</td>    <td class="num">{{ '%+.2f' % c.difference }}</td><td class="dim">{{ '%+.2f' % c.low }} to {{ '%+.2f' % c.high }}</td>
     <td>{{ 'first is better' if c.low > 0 else ('second is better' if c.high < 0 else 'no clear difference') }}</td></tr>
   {% endfor %}
 </table>
